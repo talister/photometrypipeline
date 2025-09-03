@@ -227,10 +227,12 @@ def register(filenames, telescope, sex_snr, source_minarea, aprad,
         #   'low'     0x00fe       sources with bright neighbors
         #   'medium'  0x00fd       blended sources
         #   'high'    0x00fc       saturated sources
+        #   'vhigh'   0x00f0       sources near the edge
         st_code = {'none':   '0x00ff',
                    'low':    '0x00fe',
                    'medium': '0x00fd',
-                   'high':   '0x00fc'}[source_tolerance]
+                   'high':   '0x00fc',
+                   'vhigh':  '0x00f0'}[source_tolerance]
 
         # assemble arguments for scamp, run it, and wait for it
         commandline = 'scamp -c '+obsparam['scamp-config-file'] + \
