@@ -148,7 +148,7 @@ def curve_of_growth_analysis(filenames, parameters,
                 logging.info('ephemerides for %s pulled from Horizons' %
                              targetname)
                 target_ra, target_dec = eph[0]['RA'], eph[0]['DEC']
-
+#            random_delay()
         # pull data from LDAC file
         ldac_filename = filename[:filename.find('.fit')]+'.ldac'
         data = catalog('Sextractor_LDAC')
@@ -251,15 +251,23 @@ def curve_of_growth_analysis(filenames, parameters,
         flux_res = numpy.fabs(target_flux[0][flux_select] -
                               background_flux[0][flux_select])
 
-        if numpy.min(flux_res) < _pp_conf.fluxmargin_aprad:
-            aprad_strategy = 'target+background fluxes > fluxlimit, ' + \
-                             'flux difference < margin'
-            optimum_aprad_idx = flux_select[numpy.where(flux_res <
-                                                        _pp_conf.fluxmargin_aprad)[0][0]]
+        if len(flux_select) > 0 and len(flux_res) > 0:
+            if numpy.min(flux_res) < _pp_conf.fluxmargin_aprad:
+                aprad_strategy = 'target+background fluxes > fluxlimit, ' + \
+                                 'flux difference < margin'
+                optimum_aprad_idx = flux_select[numpy.where(flux_res <
+                                                            _pp_conf.fluxmargin_aprad)[0][0]]
+            else:
+                aprad_strategy = 'target+background fluxes > fluxlimit, ' + \
+                                 'flux difference minimal'
+                optimum_aprad_idx = flux_select[numpy.argmin(flux_res)]
         else:
-            aprad_strategy = 'target+background fluxes > fluxlimit, ' + \
-                             'flux difference minimal'
-            optimum_aprad_idx = flux_select[numpy.argmin(flux_res)]
+            if diagnostics:
+                if display:
+                    print('No flux indices matching criteria', _pp_conf.fluxlimit_aprad)
+                logging.warning('No flux indices matching criteria')
+            aprad_strategy = 'smallest difference in target-background'
+            optimum_aprad_idx = np.argmin(numpy.fabs(target_flux[0] - background_flux[0]))
 
     optimum_aprad = parameters['aprad'][optimum_aprad_idx]
 
