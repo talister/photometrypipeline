@@ -340,12 +340,13 @@ class catalog(object):
                                             ("<{:f}".format(max_mag))},
                             row_limit = max_sources,
                             timeout = 300,
-                            vizier_server=u'vizier.cfa.harvard.edu') # vizier.hia.nrc.ca')
+                            vizier_server='vizier.cds.unistra.fr') #'vizier.cfa.harvard.edu') #) #='vizier.iucaa.in')
 
             try:
                 self.data = vquery.query_region(field,
                                                 radius=rad_deg*u.deg,
-                                                catalog="I/345/gaia2",
+#                                                catalog="I/345/gaia2",
+                                                catalog="I/355/gaiadr3",
                                                 cache=False)[0]
             except IndexError:
                 if self.display:
@@ -363,10 +364,19 @@ class catalog(object):
             self.data['e_ra_deg'].convert_unit_to(u.deg)
             self.data.rename_column('e_DE_ICRS', 'e_dec_deg')
             self.data['e_dec_deg'].convert_unit_to(u.deg)
-            self.data.rename_column('Epoch', 'epoch_yr')
+            if 'Epoch' in self.data.colnames:
+                # Gaia DR3 (onwards?) don't have an Epoch column anymore
+                self.data.rename_column('Epoch', 'epoch_yr')
             self.data['mag'] = self.data['Gmag']  # required for scamp
 
-            self.data.add_column(Column(np.ones(len(self.data))*2457206.375,
+            # Gaia uses different epochs for the basis of the proper motion for
+            # each Data Release as described https://www.cosmos.esa.int/web/gaia/dr3
+            # under the heading 'Background of the data'
+            # For Gaia-DR2 (J2015.5)
+            #gaia_epoch_jd = 2457206.375
+            # For Gaia-DR3 (J2016.0)
+            gaia_epoch_jd = 2457389.0
+            self.data.add_column(Column(np.ones(len(self.data))*gaia_epoch_jd,
                                         name='epoch_jd', unit=u.day))
 
             # TBD:
@@ -1541,7 +1551,7 @@ class catalog(object):
 
             return self.shape[0]
 
-        # Gaia DR2+ to Johnson Cousins VRI
+        # Gaia DR3+ to Johnson Cousins VRI
         elif ('GAIA' in self.catalogname and
               targetfilter in ['V', 'R', 'I']):
 
@@ -1549,11 +1559,18 @@ class catalog(object):
                           + '{:s}').format(self.shape[0], targetfilter))
 
             # transform magnitudes to Johnson-Cousins, Vega system
-            # using http://gea.esac.esa.int/archive/documentation/GDR2/Data_processing/chap_cu5pho/sec_cu5pho_calibr/ssec_cu5pho_PhotTransf.html
+            # using https://gea.esac.esa.int/archive/documentation/GDR3/Data_processing/chap_cu5pho/cu5pho_sec_photSystem/cu5pho_ssec_photRelations.html
 
             if not use_all_stars:
-                colormask = ((self.data['BPmag']-self.data['RPmag'] > -0.5) &
-                             (self.data['BPmag']-self.data['RPmag'] < 2.75))
+                if targetfilter == 'V':
+                    colormask = ((self.data['BPmag']-self.data['RPmag'] > -0.5) &
+                                 (self.data['BPmag']-self.data['RPmag'] < 5.0))
+                elif targetfilter == 'R':
+                    colormask = ((self.data['BPmag']-self.data['RPmag'] > 0.0) &
+                                 (self.data['BPmag']-self.data['RPmag'] < 4.0))
+                elif targetfilter == 'I':
+                    colormask = ((self.data['BPmag']-self.data['RPmag'] > -0.5) &
+                                 (self.data['BPmag']-self.data['RPmag'] < 4.5))
                 self.data = self.data[colormask]
 
             g = self.data['Gmag'].data
@@ -1561,12 +1578,12 @@ class catalog(object):
             bp = self.data['BPmag'].data
             rp = self.data['RPmag'].data
 
-            V = g - (-0.0176 - 0.00686*(bp-rp) - 0.1732*(bp-rp)**2)
-            e_V = np.sqrt(e_g**2 + 0.045858**2)
-            R = g - (-0.003226 + 0.3833*(bp-rp) - 0.1345*(bp-rp)**2)
-            e_R = np.sqrt(e_g**2 + 0.04840**2)
-            I = g - (0.02085 + 0.7419*(bp-rp) - 0.09531*(bp-rp)**2)
-            e_I = np.sqrt(e_g**2 + 0.04956**2)
+            V = g - (-0.02704 + 0.01424*(bp-rp) - 0.2156*(bp-rp)**2 + 0.01426*(bp-rp)**3)
+            e_V = np.sqrt(e_g**2 + 0.03017**2)
+            R = g - (-0.02275 + 0.3961*(bp-rp) - 0.1243*(bp-rp)**2 - 0.01396*(bp-rp)**3 + 0.003775*(bp-rp)**4)
+            e_R = np.sqrt(e_g**2 + 0.03167**2)
+            I = g - (0.01753 + 0.7600*(bp-rp) - 0.0991*(bp-rp)**2)
+            e_I = np.sqrt(e_g**2 + 0.03765**2)
 
             self.data.add_column(Column(data=V, name='_Vmag',
                                         unit=u.mag))
@@ -1593,26 +1610,26 @@ class catalog(object):
 
             return self.shape[0]
 
-        # Gaia DR2+ to SDSS
+        # Gaia DR3 to SDSS
         elif ('GAIA' in self.catalogname and
               targetfilter in ['g', 'r', 'i']):
 
             logging.info(('trying to transform {:d} GAIA sources to '
                           + '{:s}').format(self.shape[0], targetfilter))
 
-            # transform magnitudes to Johnson-Cousins, Vega system
-            # using http://gea.esac.esa.int/archive/documentation/GDR2/Data_processing/chap_cu5pho/sec_cu5pho_calibr/ssec_cu5pho_PhotTransf.html
+            # transform magnitudes to SDSS, AB system
+            # using https://gea.esac.esa.int/archive/documentation/GDR3/Data_processing/chap_cu5pho/cu5pho_sec_photSystem/cu5pho_ssec_photRelations.html
 
             if not use_all_stars:
                 if targetfilter == 'g':
-                    colormask = ((self.data['BPmag']-self.data['RPmag'] > -0.5) &
-                                 (self.data['BPmag']-self.data['RPmag'] < 2.0))
+                    colormask = ((self.data['BPmag']-self.data['RPmag'] > 0.3) &
+                                 (self.data['BPmag']-self.data['RPmag'] < 3.0))
                 elif targetfilter == 'r':
-                    colormask = ((self.data['BPmag']-self.data['RPmag'] > 0.2) &
-                                 (self.data['BPmag']-self.data['RPmag'] < 2.7))
+                    colormask = ((self.data['BPmag']-self.data['RPmag'] > 0.0) &
+                                 (self.data['BPmag']-self.data['RPmag'] < 3.0))
                 elif targetfilter == 'i':
-                    colormask = ((self.data['BPmag']-self.data['RPmag'] > 0) &
-                                 (self.data['BPmag']-self.data['RPmag'] < 4.5))
+                    colormask = ((self.data['BPmag']-self.data['RPmag'] > 0.5) &
+                                 (self.data['BPmag']-self.data['RPmag'] < 2.0))
 
                 self.data = self.data[colormask]
 
@@ -1621,14 +1638,14 @@ class catalog(object):
             bp = self.data['BPmag'].data
             rp = self.data['RPmag'].data
 
-            g_sdss = g - (0.13518 - 0.46245*(bp-rp) -
-                          0.25171*(bp-rp)**2 + 0.021349*(bp-rp)**3)
-            e_g_sdss = np.sqrt(e_g**2 + 0.16497**2)
-            r_sdss = g - (-0.12879 + 0.24662*(bp-rp) -
-                          0.027464*(bp-rp)**2 - 0.049465*(bp-rp)**3)
-            e_r_sdss = np.sqrt(e_g**2 + 0.066739**2)
-            i_sdss = g - (-0.29676 + 0.64728*(bp-rp) - 0.10141*(bp-rp)**2)
-            e_i_sdss = np.sqrt(e_g**2 + 0.098957**2)
+            g_sdss = g - (0.2199 - 0.6365*(bp-rp) -
+                          0.1548*(bp-rp)**2 + 0.0064*(bp-rp)**3)
+            e_g_sdss = np.sqrt(e_g**2 + 0.0745**2)
+            r_sdss = g - (-0.09837 + 0.08592*(bp-rp) +
+                          0.1907*(bp-rp)**2 - 0.1701*(bp-rp)**3 + 0.02263*(bp-rp)**4)
+            e_r_sdss = np.sqrt(e_g**2 + 0.03776**2)
+            i_sdss = g - (-0.293 + 0.6404*(bp-rp) - 0.09609*(bp-rp)**2 - 0.002104*(bp-rp)**3)
+            e_i_sdss = np.sqrt(e_g**2 + 0.04092**2)
 
             self.data.add_column(Column(data=g_sdss, name='_gmag',
                                         unit=u.mag))
