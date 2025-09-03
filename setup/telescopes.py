@@ -4061,14 +4061,16 @@ lcosinfl03_param = {
     'photometry_catalogs': ['PANSTARRS', 'SDSS-R9', 'APASS9']
 }
 
-# LCOGT, Spectral camera (COJ, FS01)
-lcospecfs01_param = {
-    'telescope_instrument': 'LCOGT(COJ)/SPECTRAL',  # telescope/instrument name
-    'telescope_keyword': 'LCOSPECFS01',      # telescope/instrument keyword
-    'observatory_code': 'E10',         # MPC observatory code
-    'secpix': (0.15, 0.15),  # pixel size (arcsec)
+
+# LCOGT, MuSCAT camera r' channel (Haleakala, FTN Clamshell, ep02)
+lcomuscep02_param = {
+    # telescope/instrument name
+    'telescope_instrument': 'LCOGT(OGG)/MUSCAT',
+    'telescope_keyword': 'LCOMUSCEP02',      # telescope/instrument keyword
+    'observatory_code': 'F65',         # MPC observatory code
+    'secpix': (0.266, 0.266),  # pixel size (arcsec)
     # before binning
-    'ext_coeff': 0.05,          # typical extinction coefficient
+    'ext_coeff': 0.09,          # typical extinction coefficient
 
 
     # image orientation preferences
@@ -4087,33 +4089,95 @@ lcospecfs01_param = {
     # keyword; use
     # 'date|time' if
     # separate
-    'obsmidtime_jd': 'MIDTIMJD',  # obs midtime jd keyword
+    'obsmidtime_jd': 'MJD-OBS',  # obs midtime jd keyword
     # (usually provided by
     # pp_prepare
     'object': 'OBJECT',  # object name keyword
     'filter': 'FILTER',  # filter keyword
-    'filter_translations': {'gp': 'g', 'rp': 'r',
-                            'ip': 'i', 'zp': 'z',
-                            'clear': None,
-                            'V': 'V'},
+    'filter_translations': {'rp': 'r',},
     # filtername translation dictionary
     'exptime': 'EXPTIME',  # exposure time keyword (s)
     'airmass': 'AIRMASS',  # airmass keyword
 
-
     # source extractor settings
-    'source_minarea': 9,  # default sextractor source minimum N_pixels
-    'source_snr': 3,  # default sextractor source snr for registration
+    'source_minarea': 4,  # default sextractor source minimum N_pixels
+    'source_snr': 1.5,  # default sextractor source snr for registration
     'aprad_default': 5,  # default aperture radius in px
-    'aprad_range': [2, 10],  # [minimum, maximum] aperture radius (px)
+    'aprad_range': [2, 21],  # [minimum, maximum] aperture radius (px)
     'sex-config-file': rootpath+'/setup/lcospec.sex',
     'mask_file': {},
     #                        mask files as a function of x,y binning
 
     # registration settings (Scamp)
-    'scamp-config-file': rootpath+'/setup/lcospec.scamp',
-    'reg_max_mag': 18,
-    'reg_search_radius': 0.5,  # deg
+    'scamp-config-file': rootpath+'/setup/lcomuscat.scamp',
+    'reg_max_mag': 20.5,
+    'reg_search_radius': 0.2,  # deg
+    'source_tolerance': 'vhigh',
+
+    # swarp settings
+    'copy_keywords': ('TELESCOP,INSTRUME,FILTER,EXPTIME,OBJECT,' +
+                      'DATE-OBS,RA,DEC,SECPIX,AIRMASS,' +
+                      'TEL_KEYW,MIDTIMJD'),
+    #                         keywords to be copied in image
+    #                         combination using swarp
+    'swarp-config-file': rootpath+'/setup/vatt4k.swarp',
+
+    # default catalog settings
+    'astrometry_catalogs': ['GAIA'],
+    'photometry_catalogs': ['PANSTARRS', 'GAIA', 'SDSS-R9', 'APASS9']
+}
+
+
+# LCOGT, MuSCAT camera i' channel (Haleakala, FTN Clamshell, ep03)
+lcomuscep03_param = {
+    # telescope/instrument name
+    'telescope_instrument': 'LCOGT(OGG)/MUSCAT',
+    'telescope_keyword': 'LCOMUSCEP03',      # telescope/instrument keyword
+    'observatory_code': 'F65',         # MPC observatory code
+    'secpix': (0.266, 0.266),  # pixel size (arcsec)
+    # before binning
+    'ext_coeff': 0.035,          # typical extinction coefficient
+
+
+    # image orientation preferences
+    'flipx': True,
+    'flipy': False,
+    'rotate': 0,
+
+    # instrument-specific FITS header keywords
+    'binning': ('CCDSUM#blank0', 'CCDSUM#blank1'),  # binning in x/y
+    'extent': ('NAXIS1', 'NAXIS2'),   # N_pixels in x/y
+    'ra': 'RA',  # telescope pointing, RA
+    'dec': 'DEC',  # telescope pointin, Dec
+    'radec_separator': ':',   # RA/Dec hms separator, use 'XXX'
+    # if already in degrees
+    'date_keyword': 'DATE-OBS',  # obs date/time
+    # keyword; use
+    # 'date|time' if
+    # separate
+    'obsmidtime_jd': 'MJD-OBS',  # obs midtime jd keyword
+    # (usually provided by
+    # pp_prepare
+    'object': 'OBJECT',  # object name keyword
+    'filter': 'FILTER',  # filter keyword
+    'filter_translations': {'ip': 'i',},
+    # filtername translation dictionary
+    'exptime': 'EXPTIME',  # exposure time keyword (s)
+    'airmass': 'AIRMASS',  # airmass keyword
+
+    # source extractor settings
+    'source_minarea': 4,  # default sextractor source minimum N_pixels
+    'source_snr': 1.5,  # default sextractor source snr for registration
+    'aprad_default': 4,  # default aperture radius in px
+    'aprad_range': [2, 21],  # [minimum, maximum] aperture radius (px)
+    'sex-config-file': rootpath+'/setup/lcospec.sex',
+    'mask_file': {},
+    #                        mask files as a function of x,y binning
+
+    # registration settings (Scamp)
+    'scamp-config-file': rootpath+'/setup/lcomuscat.scamp',
+    'reg_max_mag': 20,
+    'reg_search_radius': 0.33,  # deg
     'source_tolerance': 'high',
 
     # swarp settings
@@ -4126,9 +4190,140 @@ lcospecfs01_param = {
 
     # default catalog settings
     'astrometry_catalogs': ['GAIA'],
-    'photometry_catalogs': ['PANSTARRS', 'SDSS-R9', 'APASS9']
+    'photometry_catalogs': ['PANSTARRS', 'GAIA', 'SDSS-R9', 'APASS9']
 }
 
+
+# LCOGT, MuSCAT camera g' channel (Haleakala, FTN Clamshell, ep04)
+lcomuscep04_param = {
+    # telescope/instrument name
+    'telescope_instrument': 'LCOGT(OGG)/MUSCAT',
+    'telescope_keyword': 'LCOMUSCEP04',      # telescope/instrument keyword
+    'observatory_code': 'F65',         # MPC observatory code
+    'secpix': (0.266, 0.266),  # pixel size (arcsec)
+    # before binning
+    'ext_coeff': 0.16,          # typical extinction coefficient
+
+
+    # image orientation preferences
+    'flipx': False,
+    'flipy': False,
+    'rotate': 0,
+
+    # instrument-specific FITS header keywords
+    'binning': ('CCDSUM#blank0', 'CCDSUM#blank1'),  # binning in x/y
+    'extent': ('NAXIS1', 'NAXIS2'),   # N_pixels in x/y
+    'ra': 'RA',  # telescope pointing, RA
+    'dec': 'DEC',  # telescope pointin, Dec
+    'radec_separator': ':',   # RA/Dec hms separator, use 'XXX'
+    # if already in degrees
+    'date_keyword': 'DATE-OBS',  # obs date/time
+    # keyword; use
+    # 'date|time' if
+    # separate
+    'obsmidtime_jd': 'MJD-OBS',  # obs midtime jd keyword
+    # (usually provided by
+    # pp_prepare
+    'object': 'OBJECT',  # object name keyword
+    'filter': 'FILTER',  # filter keyword
+    'filter_translations': {'gp': 'g',},
+    # filtername translation dictionary
+    'exptime': 'EXPTIME',  # exposure time keyword (s)
+    'airmass': 'AIRMASS',  # airmass keyword
+
+    # source extractor settings
+    'source_minarea': 9,  # default sextractor source minimum N_pixels
+    'source_snr': 3,  # default sextractor source snr for registration
+    'aprad_default': 5,  # default aperture radius in px
+    'aprad_range': [2, 21],  # [minimum, maximum] aperture radius (px)
+    'sex-config-file': rootpath+'/setup/lcospec.sex',
+    'mask_file': {},
+    #                        mask files as a function of x,y binning
+
+    # registration settings (Scamp)
+    'scamp-config-file': rootpath+'/setup/lcospec.scamp',
+    'reg_max_mag': 20,
+    'reg_search_radius': 0.33,  # deg
+    'source_tolerance': 'high',
+
+    # swarp settings
+    'copy_keywords': ('TELESCOP,INSTRUME,FILTER,EXPTIME,OBJECT,' +
+                      'DATE-OBS,RA,DEC,SECPIX,AIRMASS,' +
+                      'TEL_KEYW,MIDTIMJD'),
+    #                         keywords to be copied in image
+    #                         combination using swarp
+    'swarp-config-file': rootpath+'/setup/vatt4k.swarp',
+
+    # default catalog settings
+    'astrometry_catalogs': ['GAIA'],
+    'photometry_catalogs': ['PANSTARRS', 'GAIA', 'SDSS-R9', 'APASS9']
+}
+
+
+# LCOGT, MuSCAT camera zs channel (Haleakala, FTN Clamshell, ep05)
+lcomuscep05_param = {
+    # telescope/instrument name
+    'telescope_instrument': 'LCOGT(OGG)/MUSCAT',
+    'telescope_keyword': 'LCOMUSCEP05',      # telescope/instrument keyword
+    'observatory_code': 'F65',         # MPC observatory code
+    'secpix': (0.267, 0.267),  # pixel size (arcsec)
+    # before binning
+    'ext_coeff': 0.02,          # typical extinction coefficient
+
+
+    # image orientation preferences
+    'flipx': False,
+    'flipy': False,
+    'rotate': 0,
+
+    # instrument-specific FITS header keywords
+    'binning': ('CCDSUM#blank0', 'CCDSUM#blank1'),  # binning in x/y
+    'extent': ('NAXIS1', 'NAXIS2'),   # N_pixels in x/y
+    'ra': 'RA',  # telescope pointing, RA
+    'dec': 'DEC',  # telescope pointin, Dec
+    'radec_separator': ':',   # RA/Dec hms separator, use 'XXX'
+    # if already in degrees
+    'date_keyword': 'DATE-OBS',  # obs date/time
+    # keyword; use
+    # 'date|time' if
+    # separate
+    'obsmidtime_jd': 'MJD-OBS',  # obs midtime jd keyword
+    # (usually provided by
+    # pp_prepare
+    'object': 'OBJECT',  # object name keyword
+    'filter': 'FILTER',  # filter keyword
+    'filter_translations': {'zs': 'z',},
+    # filtername translation dictionary
+    'exptime': 'EXPTIME',  # exposure time keyword (s)
+    'airmass': 'AIRMASS',  # airmass keyword
+
+    # source extractor settings
+    'source_minarea': 9,  # default sextractor source minimum N_pixels
+    'source_snr': 3,  # default sextractor source snr for registration
+    'aprad_default': 5,  # default aperture radius in px
+    'aprad_range': [2, 21],  # [minimum, maximum] aperture radius (px)
+    'sex-config-file': rootpath+'/setup/lcospec.sex',
+    'mask_file': {},
+    #                        mask files as a function of x,y binning
+
+    # registration settings (Scamp)
+    'scamp-config-file': rootpath+'/setup/lcospec.scamp',
+    'reg_max_mag': 20,
+    'reg_search_radius': 0.33,  # deg
+    'source_tolerance': 'high',
+
+    # swarp settings
+    'copy_keywords': ('TELESCOP,INSTRUME,FILTER,EXPTIME,OBJECT,' +
+                      'DATE-OBS,RA,DEC,SECPIX,AIRMASS,' +
+                      'TEL_KEYW,MIDTIMJD'),
+    #                         keywords to be copied in image
+    #                         combination using swarp
+    'swarp-config-file': rootpath+'/setup/vatt4k.swarp',
+
+    # default catalog settings
+    'astrometry_catalogs': ['GAIA'],
+    'photometry_catalogs': ['PANSTARRS', 'GAIA', 'SDSS-R9', 'APASS9']
+}
 
 # LCOGT, SINISTRO camera (SAAO, FA06)
 lcosinfa06_param = {
@@ -5593,6 +5788,10 @@ instrument_identifiers = {'= "Vatt4k"':        'VATT4K',
                           'fa04': 'LCOSINFA04',
                           'fa03': 'LCOSINFA03',
                           'fs01': 'LCOSPECFS01',
+                          'ep02': 'LCOMUSCEP02',
+                          'ep03': 'LCOMUSCEP03',
+                          'ep04': 'LCOMUSCEP04',
+                          'ep05': 'LCOMUSCEP05',
                           'P60': 'P60OPT',
                           'Rainbow Cam': 'P60SEDM',
                           'GMOS-N': 'GMOSN',
@@ -5679,6 +5878,10 @@ telescope_parameters = {'VATT4K':       vatt4k_param,
                         'LCOSINFA04': lcosinfa04_param,
                         'LCOSINFA03': lcosinfa03_param,
                         'LCOSPECFS01': lcospecfs01_param,
+                        'LCOMUSCEP02': lcomuscep02_param,
+                        'LCOMUSCEP03': lcomuscep03_param,
+                        'LCOMUSCEP04': lcomuscep04_param,
+                        'LCOMUSCEP05': lcomuscep05_param,
                         'P60OPT': p60opt_param,
                         'P60SEDM': p60sedm_param,
                         'GMOSN': gmosn_param,
