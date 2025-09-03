@@ -19,8 +19,12 @@ THRESH_TYPE      RELATIVE       # threshold type: RELATIVE (in sigmas)
 DETECT_THRESH    3            # <sigmas> or <threshold>,<ZP> in mag.arcsec-2
 ANALYSIS_THRESH  3            # <sigmas> or <threshold>,<ZP> in mag.arcsec-2
  
-FILTER           N              # apply filter for detection (Y or N)?
-FILTER_NAME      default.conv   # name of the file containing the filter
+#FILTER           N              # apply filter for detection (Y or N)?
+#FILTER_NAME      /usr/share/sextractor/default.conv   # name of the file containing the filter
+FILTER           Y              # apply filter for detection (Y or N)?
+FILTER_NAME      /usr/share/sextractor/gauss_3.0_7x7.conv   # name of the file containing the filter
+#FILTER           Y              # apply filter for detection (Y or N)?
+#FILTER_NAME      /usr/share/sextractor/mexhat_5.0_11x11.conv   # name of the file containing the filter
 FILTER_THRESH                   # Threshold[s] for retina filtering
  
 DEBLEND_NTHRESH  32             # Number of deblending sub-thresholds
