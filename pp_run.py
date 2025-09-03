@@ -198,20 +198,19 @@ def run_the_pipeline(filenames, man_targetname, man_filtername,
                                                 source_minarea, aprad,
                                                 None, obsparam,
                                                 obsparam['source_tolerance'],
-                                                False,
+                                                nodeblending=False,
                                                 display=True,
                                                 diagnostics=True)
-
-            if len(registration['badfits']) == len(filenames):
+            if len(registration.get('badfits', [])) == len(filenames):
                 summary_message = "<FONT COLOR=\"red\">registration failed</FONT>"
-            elif len(registration['goodfits']) == len(filenames):
+            elif len(registration.get('goodfits', [])) == len(filenames):
                 summary_message = "<FONT COLOR=\"green\">all images registered" + \
                     "</FONT>; "
                 break
             else:
                 summary_message = "<FONT COLOR=\"orange\">registration failed for " + \
                     ("%d/%d images</FONT>; " %
-                     (len(registration['badfits']),
+                     (len(registration.get('badfits', filenames)),
                       len(filenames)))
             # break from loop if maximum number of iterations (2) achieved
             registration_run_number += 1
@@ -223,7 +222,7 @@ def run_the_pipeline(filenames, man_targetname, man_filtername,
             diag.insert_into_summary(summary_message)
 
         # in case not all image were registered successfully
-        filenames = registration['goodfits']
+        filenames = registration.get('goodfits', [])
 
     # stop here if registration failed for all images
     if len(filenames) == 0:
@@ -245,7 +244,8 @@ def run_the_pipeline(filenames, man_targetname, man_filtername,
     phot = pp_photometry.photometry(filenames, snr, source_minarea, aprad,
                                     man_targetname, background_only,
                                     target_only,
-                                    telescope, obsparam, display=True,
+                                    telescope, obsparam, nodeblending=False,
+                                    display=True,
                                     diagnostics=True)
 
     # data went through curve-of-growth analysis
