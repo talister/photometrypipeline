@@ -195,3 +195,9 @@ solcol = 0.2
 # photometry flavor ['APER', 'ISOCOR', 'AUTO']
 photmode = 'APER'
 # don't change this unless you understand what you are doing
+
+# Vizier server to use for catalog queries
+# vizier_server = 'vizier.cds.unistra.fr'
+# Alternative servers, use whichever is fastest for you:
+vizier_server = 'vizier.cfa.harvard.edu'
+# vizier_server = 'vizier.idia.ac.za'

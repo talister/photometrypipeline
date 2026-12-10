@@ -340,7 +340,7 @@ class catalog(object):
                                             ("<{:f}".format(max_mag))},
                             row_limit = max_sources,
                             timeout = 300,
-                            vizier_server='vizier.cds.unistra.fr') #'vizier.cfa.harvard.edu') #) #='vizier.iucaa.in')
+                            vizier_server=_pp_conf.vizier_server)
 
             try:
                 self.data = vquery.query_region(field,
@@ -393,7 +393,8 @@ class catalog(object):
                             column_filters={"R2mag":
                                             ("<{:f}".format(max_mag))},
                             row_limit=max_sources,
-                            timeout=300)
+                            timeout=300,
+                            vizier_server=_pp_conf.vizier_server)
 
             try:
                 self.data = vquery.query_region(field,
@@ -428,7 +429,8 @@ class catalog(object):
                             column_filters={"phot_g_mean_mag":
                                             ("<{:f}".format(max_mag))},
                             row_limit=max_sources,
-                            timeout=300)
+                            timeout=300,
+                            vizier_server=_pp_conf.vizier_server)
 
             try:
                 self.data = vquery.query_region(field,
@@ -468,7 +470,8 @@ class catalog(object):
                                      'Qflg', 'Rflg'],
                             column_filters={"Jmag":
                                             ("<{:f}".format(max_mag))},
-                            row_limit=max_sources)
+                            row_limit=max_sources,
+                            vizier_server=_pp_conf.vizier_server)
 
             try:
                 self.data = vquery.query_region(field,
@@ -535,7 +538,8 @@ class catalog(object):
                                      'sigm', 'f.mag', 'e_f.mag', ],
                             column_filters={"f.mag":
                                             ("<{:f}".format(max_mag))},
-                            row_limit=max_sources)
+                            row_limit=max_sources,
+                            vizier_server=_pp_conf.vizier_server)
 
             try:
                 self.data = vquery.query_region(field,
@@ -576,7 +580,8 @@ class catalog(object):
                                      "r'mag", "e_r'mag", "i'mag", "e_i'mag"],
                             column_filters={"Vmag":
                                             ("<{:f}".format(max_mag))},
-                            row_limit=max_sources)
+                            row_limit=max_sources,
+                            vizier_server=_pp_conf.vizier_server)
 
             try:
                 self.data = vquery.query_region(field,
@@ -614,7 +619,8 @@ class catalog(object):
                                             ("<{:f}".format(max_mag)),
                                             "mode": "1",
                                             "q_mode": "+"},
-                            row_limit=max_sources)
+                            row_limit=max_sources,
+                            vizier_server=_pp_conf.vizier_server)
             try:
                 self.data = vquery.query_region(field,
                                                 radius=rad_deg*u.deg,
